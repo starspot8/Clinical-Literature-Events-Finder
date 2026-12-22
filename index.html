@@ -200,7 +200,7 @@ function search(){
   var my=++req;
   msg("searching");
   var qs=buildQuery(q,tab,a,b)+($("so").value?" "+$("so").value:"");
-  var url=API+"?query="+enc(qs)+"&format=json&resultType=core&pageSize=10";
+  var url=API+"?query="+enc(qs)+"&format=json&resultType=core&pageSize=20";
   fetch(url).then(function(x){if(!x.ok)throw new Error(x.status);return x.json()}).then(function(d){
     if(my!==req)return;
     var l=(d.resultList&&d.resultList.result)||[];
