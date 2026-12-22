@@ -235,8 +235,9 @@ function pmcRecord(r,id){
   };
 }
 function fetchPmcJournals(q,a,b){
-  var types='("Review"[Publication Type] OR "Meta-Analysis"[Publication Type] OR "Systematic Review"[Publication Type] OR "Practice Guideline"[Publication Type])';
-  var terms=["("+q+")",types];
+  var searchTerm=q;
+  if(searchTerm.indexOf('"')<0&&/\s/.test(searchTerm))searchTerm='"'+searchTerm+'"';
+  var terms=["("+searchTerm+")"];
   if(a||b)terms.push((a||1900)+":"+(b||2100)+"[dp]");
   var params=new URLSearchParams({db:"pmc",term:terms.join(" AND "),retmax:"20",retmode:"json",sort:"pub date"});
   return fetch(PMC_API+"esearch.fcgi?"+params.toString()).then(function(x){if(!x.ok)throw new Error(x.status);return x.json()}).then(function(d){
