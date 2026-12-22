@@ -20,9 +20,11 @@ h1{font-size:1.15rem;line-height:1.3;margin:4px 0 2px}
 form{display:flex;gap:8px;margin-bottom:8px}
 input,select{padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:1rem;min-width:0}
 #q{flex:1}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.filters label{font-size:.8rem;color:var(--mut);display:flex;flex-direction:column;gap:2px}
-.filters input{width:92px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.filters label,.filter-reset{font-size:.8rem;color:var(--mut);display:flex;flex-direction:column;gap:2px;min-width:0}
+.filters input,.filters select,.filters button{width:100%;height:46px}
+.filters button{padding:10px 8px;font-size:1rem}
+@media(max-width:520px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 button,.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:.9rem;cursor:pointer;text-decoration:none;display:inline-block}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .tab{flex:1;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
@@ -64,6 +66,7 @@ button,.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:
 <option value="sort_date:y" data-i="sNew" selected></option>
 <option value="sort_cited:y" data-i="sCit"></option>
 </select></label>
+<div class="filter-reset"><span aria-hidden="true">&nbsp;</span><button id="resetFilters" type="button" data-i="reset"></button></div>
 </div>
 
 <div class="tabs">
@@ -77,17 +80,17 @@ button,.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:
 </main>
 <script>
 var L={
-id:{sub:"Jurnal, riset, dan seminar kesehatan dalam satu tempat.",ph:"Contoh: glaucoma, diabetic retinopathy (gunakan kata kunci bahasa Inggris)",topic:"Topik",bSearch:"Cari",from:"Dari tahun",to:"Sampai",sort:"Urutan",sRel:"Paling relevan",sNew:"Terbaru",sOld:"Terlama",sCit:"Paling banyak dikutip",tJ:"Jurnal",tR:"Riset",tS:"Seminar",
+id:{sub:"Jurnal, riset, dan seminar kesehatan dalam satu tempat.",ph:"Contoh: glaucoma, diabetic retinopathy (gunakan kata kunci bahasa Inggris)",topic:"Topik",bSearch:"Cari",from:"Dari tahun",to:"Sampai",sort:"Urutan",sRel:"Paling relevan",sNew:"Terbaru",sOld:"Terlama",sCit:"Paling banyak dikutip",reset:"Reset",tJ:"Jurnal",tR:"Riset",tS:"Seminar",
 searching:"Mencari...",typeTopic:"Ketik topik dulu.",none:"Tidak ada hasil. Coba kata kunci bahasa Inggris atau longgarkan filter tahun.",fail:"Gagal menghubungi Europe PMC. Periksa koneksi internet lalu coba lagi.",failPmc:"Gagal menghubungi PMC/NCBI. Periksa koneksi internet lalu coba lagi.",old:"artikel lama",cited:"dikutip {n}x",noAb:"Abstrak tidak tersedia.",pdf:"Unduh PDF (gratis)",src:"Buka sumber",pub:"Penerbit",
 loadEv:"Memuat seminar...",noEv:"Belum ada seminar mendatang.",failEv:"Daftar seminar gagal dimuat.",range:"{a} s/d {b}",source:"Sumber: ",cal:"+ Tambah ke kalender",official:"Situs resmi",srcThird:"kalender pihak ketiga, cek situs resmi",srcTwo:"2 sumber cocok",locCheck:"Lokasi: cek situs resmi",
 toDark:"Mode gelap",toLight:"Mode terang",
 foot:"Sumber artikel: Europe PMC (mencakup PubMed/MEDLINE) dan PMC/NCBI. PDF hanya untuk artikel open access dan diunduh langsung dari sumbernya; aplikasi ini tidak menyimpan file. Selalu rujuk artikel asli sebelum mengambil keputusan klinis."},
-en:{sub:"Journals, research, and medical conferences in one place.",ph:"e.g. glaucoma, diabetic retinopathy (English keywords work best)",topic:"Topic",bSearch:"Search",from:"From year",to:"To year",sort:"Sort by",sRel:"Most relevant",sNew:"Newest",sOld:"Oldest",sCit:"Most cited",tJ:"Journals",tR:"Research",tS:"Seminars",
+en:{sub:"Journals, research, and medical conferences in one place.",ph:"e.g. glaucoma, diabetic retinopathy (English keywords work best)",topic:"Topic",bSearch:"Search",from:"From year",to:"To year",sort:"Sort by",sRel:"Most relevant",sNew:"Newest",sOld:"Oldest",sCit:"Most cited",reset:"Reset",tJ:"Journals",tR:"Research",tS:"Seminars",
 searching:"Searching...",typeTopic:"Please enter a topic first.",none:"No results. Try English keywords or loosen the year filter.",fail:"Could not reach Europe PMC. Check your internet connection and try again.",failPmc:"Could not reach PMC/NCBI. Check your internet connection and try again.",old:"older article",cited:"cited {n}x",noAb:"Abstract not available.",pdf:"Download PDF (free)",src:"Open source",pub:"Publisher",
 loadEv:"Loading seminars...",noEv:"No upcoming seminars yet.",failEv:"The seminar list could not be loaded.",range:"{a} to {b}",source:"Source: ",cal:"+ Add to calendar",official:"Official website",srcThird:"third-party calendar, check official site",srcTwo:"2 sources agree",locCheck:"Location: see official site",
 toDark:"Dark mode",toLight:"Light mode",
 foot:"Article sources: Europe PMC (including PubMed/MEDLINE) and PMC/NCBI. PDFs are offered only for open access articles and are downloaded directly from the original source; this app stores no files. Always consult the original article before making clinical decisions."},
-zh:{sub:"在一个地方查找期刊、研究和医学会议。",ph:"例如：glaucoma, diabetic retinopathy（建议使用英文关键词）",topic:"主题",bSearch:"搜索",from:"起始年份",to:"截止年份",sort:"排序",sRel:"最相关",sNew:"最新",sOld:"最早",sCit:"被引最多",tJ:"期刊",tR:"研究",tS:"会议",
+zh:{sub:"在一个地方查找期刊、研究和医学会议。",ph:"例如：glaucoma, diabetic retinopathy（建议使用英文关键词）",topic:"主题",bSearch:"搜索",from:"起始年份",to:"截止年份",sort:"排序",sRel:"最相关",sNew:"最新",sOld:"最早",sCit:"被引最多",reset:"重置",tJ:"期刊",tR:"研究",tS:"会议",
 searching:"搜索中…",typeTopic:"请先输入主题。",none:"没有结果。请尝试英文关键词或放宽年份筛选。",fail:"无法连接 Europe PMC。请检查网络后重试。",failPmc:"无法连接 PMC/NCBI。请检查网络后重试。",old:"较早文章",cited:"被引 {n} 次",noAb:"暂无摘要。",pdf:"下载 PDF（免费）",src:"打开来源",pub:"出版商",
 loadEv:"正在加载会议…",noEv:"暂无即将举行的会议。",failEv:"会议列表加载失败。",range:"{a} 至 {b}",source:"来源：",cal:"+ 添加到日历",official:"官方网站",srcThird:"第三方日历，请核对官网",srcTwo:"两个来源一致",locCheck:"地点：请查看官网",
 toDark:"深色模式",toLight:"浅色模式",
@@ -296,6 +299,11 @@ $("out").addEventListener("click",function(e){
   if(c&&c.getAttribute("data-url"))window.open(c.getAttribute("data-url"),"_blank","noopener");
 });
 $("so").addEventListener("change",function(){if(tab==="j"||tab==="r")search()});
+$("resetFilters").addEventListener("click",function(){
+  $("y1").value="";
+  $("y2").value="";
+  if(tab!=="s")search();
+});
 $("lang").addEventListener("change",function(){lang=$("lang").value;save("pd_lang",lang);applyStatic();draw()});
 $("th").addEventListener("click",function(){theme=isDark()?"light":"dark";save("pd_theme",theme);applyTheme()});
 
