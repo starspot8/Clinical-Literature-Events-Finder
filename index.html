@@ -133,7 +133,7 @@ function buildQuery(q,tb,y1,y2){
   var type=tb==="j"
     ?'(PUB_TYPE:"Review" OR PUB_TYPE:"Meta-Analysis" OR PUB_TYPE:"Systematic Review" OR PUB_TYPE:"Practice Guideline")'
     :'(PUB_TYPE:"Randomized Controlled Trial" OR PUB_TYPE:"Clinical Trial")';
-  var s="("+q+") AND SRC:MED AND "+type+' NOT PUB_TYPE:"Retracted Publication"';
+  var s="("+q+") AND (SRC:MED OR SRC:PMC) AND "+type+' NOT PUB_TYPE:"Retracted Publication"';
   if(y1||y2)s+=" AND PUB_YEAR:["+(y1||1900)+" TO "+(y2||2100)+"]";
   return s;
 }
